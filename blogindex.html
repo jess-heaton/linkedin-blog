@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LinkedIn Lead Qualifier</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #fff;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      line-height: 1.1;
+      margin: 0 0 12px;
+      font-weight: 800;
+      letter-spacing: -1px;
+    }
+    p {
+      font-size: clamp(16px, 2vw, 22px);
+      margin: 0 0 24px;
+      color: #555;
+      font-weight: 500;
+      max-width: 60ch;
+    }
+    #chatbot-container {
+      width: 61%;
+      height: 70vh;
+      min-height: 500px;
+    }
+    @media (max-width: 600px) {
+      #chatbot-container {
+        height: 75vh;
+      }
+    }
+
+    /* PRINT: keep chatbot same size, but stop the page-level "center-out" effect */
+    @media print {
+      body {
+        display: block;      /* kills flex-centering in print */
+        height: auto;
+        text-align: center;  /* keep your header/sub centered like on screen */
+        padding: 20px;
+      }
+      #chatbot-container {
+        width: 61%;          /* keep same size */
+        height: 70vh;        /* keep same size-ish (print engines vary) */
+        min-height: 500px;
+        margin: 0 auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Close more LinkedIn leads. No bans.</h1>
+  <p>Qualification, scheduling, follow-ups — fully automated after the click.</p>
+
+  <div id="chatbot-container"></div>
+
+  <script type="text/javascript">
+    (function(d, t) {
+      var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+
+      function injectPrintFixIntoVoiceflowShadowDOM() {
+        // Voiceflow widget-next renders a web component; we inject print CSS into its shadowRoot.
+        const host =
+          document.querySelector('#chatbot-container vf-chat') ||
+          document.querySelector('#chatbot-container [data-voiceflow-widget]') ||
+          document.querySelector('vf-chat');
+
+        if (!host || !host.shadowRoot) return false;
+
+        // Avoid double-inject
+        if (host.shadowRoot.getElementById('print-left-align-fix')) return true;
+
+        const style = document.createElement('style');
+        style.id = 'print-left-align-fix';
+        style.textContent = `
+          @media print {
+            /* Force message rows and bubble content to align left in print */
+            * { text-align: left !important; }
+
+            /* Try common layout patterns */
+            [class*="message"], [class*="bubble"], [class*="content"], [class*="text"] {
+              text-align: left !important;
+              justify-content: flex-start !important;
+              align-items: flex-start !important;
+            }
+
+            /* If the widget uses flex rows for messages */
+            [class*="row"], [class*="container"], [class*="wrap"] {
+              justify-content: flex-start !important;
+            }
+          }
+        `;
+        host.shadowRoot.appendChild(style);
+        return true;
+      }
+
+      function tryInjectUntilItWorks() {
+        // Widget loads async; poll briefly until the shadow root exists.
+        let attempts = 0;
+        const timer = setInterval(() => {
+          attempts++;
+          if (injectPrintFixIntoVoiceflowShadowDOM() || attempts > 60) {
+            clearInterval(timer);
+          }
+        }, 100);
+      }
+
+      v.onload = function() {
+        window.voiceflow.chat.load({
+          verify: { projectID: '693a9a6dcb9ad245728393c1' },
+          url: 'https://general-runtime.voiceflow.com',
+          versionID: 'production',
+          voice: { url: "https://runtime-api.voiceflow.com" },
+          render: {
+            mode: 'embedded',
+            target: document.getElementById('chatbot-container')
+          }
+        });
+
+        tryInjectUntilItWorks();
+      }
+
+      v.src = "https://cdn.voiceflow.com/widget-next/bundle.mjs";
+      v.type = "text/javascript";
+      s.parentNode.insertBefore(v, s);
+    })(document, 'script');
+  </script>
+
+</body>
+</html>
