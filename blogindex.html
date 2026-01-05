@@ -38,24 +38,13 @@
       min-height: 500px;
     }
     @media (max-width: 600px) {
+      body {
+        display: block;
+        height: auto;
+        text-align: left;
+      } 
       #chatbot-container {
         height: 75vh;
-      }
-    }
-
-    /* PRINT: keep chatbot same size, but stop the page-level "center-out" effect */
-    @media print {
-      body {
-        display: block;      /* kills flex-centering in print */
-        height: auto;
-        text-align: center;  /* keep your header/sub centered like on screen */
-        padding: 20px;
-      }
-      #chatbot-container {
-        width: 61%;          /* keep same size */
-        height: 70vh;        /* keep same size-ish (print engines vary) */
-        min-height: 500px;
-        margin: 0 auto;
       }
     }
   </style>
@@ -70,54 +59,6 @@
   <script type="text/javascript">
     (function(d, t) {
       var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
-
-      function injectPrintFixIntoVoiceflowShadowDOM() {
-        // Voiceflow widget-next renders a web component; we inject print CSS into its shadowRoot.
-        const host =
-          document.querySelector('#chatbot-container vf-chat') ||
-          document.querySelector('#chatbot-container [data-voiceflow-widget]') ||
-          document.querySelector('vf-chat');
-
-        if (!host || !host.shadowRoot) return false;
-
-        // Avoid double-inject
-        if (host.shadowRoot.getElementById('print-left-align-fix')) return true;
-
-        const style = document.createElement('style');
-        style.id = 'print-left-align-fix';
-        style.textContent = `
-          @media print {
-            /* Force message rows and bubble content to align left in print */
-            * { text-align: left !important; }
-
-            /* Try common layout patterns */
-            [class*="message"], [class*="bubble"], [class*="content"], [class*="text"] {
-              text-align: left !important;
-              justify-content: flex-start !important;
-              align-items: flex-start !important;
-            }
-
-            /* If the widget uses flex rows for messages */
-            [class*="row"], [class*="container"], [class*="wrap"] {
-              justify-content: flex-start !important;
-            }
-          }
-        `;
-        host.shadowRoot.appendChild(style);
-        return true;
-      }
-
-      function tryInjectUntilItWorks() {
-        // Widget loads async; poll briefly until the shadow root exists.
-        let attempts = 0;
-        const timer = setInterval(() => {
-          attempts++;
-          if (injectPrintFixIntoVoiceflowShadowDOM() || attempts > 60) {
-            clearInterval(timer);
-          }
-        }, 100);
-      }
-
       v.onload = function() {
         window.voiceflow.chat.load({
           verify: { projectID: '693a9a6dcb9ad245728393c1' },
@@ -129,10 +70,7 @@
             target: document.getElementById('chatbot-container')
           }
         });
-
-        tryInjectUntilItWorks();
       }
-
       v.src = "https://cdn.voiceflow.com/widget-next/bundle.mjs";
       v.type = "text/javascript";
       s.parentNode.insertBefore(v, s);
